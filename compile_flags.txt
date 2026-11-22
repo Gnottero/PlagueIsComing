@@ -1,0 +1,5 @@
+-xc++
+-std=c++17
+-I.
+-Ithird_party/glad/include
+-Ithird_party/glm
