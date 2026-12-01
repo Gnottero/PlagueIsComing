@@ -8,6 +8,7 @@
 
 #include "shader_s.h"
 #include "camera.h"
+#include "furniture.h"
 
 
 void framebufferSizeCallback(GLFWwindow* window, int width, int height);
@@ -59,13 +60,20 @@ int main() {
     // --------
     unsigned int cubeTexture = loadTexture("resources/blackstone.png");
     unsigned int floorTexture = loadTexture("resources/acacia_log_top.png");
+    unsigned int woodTexture  = loadTexture("resources/wood.png");
+    unsigned int paperTexture = loadTexture("resources/paper.jpg");
+    unsigned int bookTexture  = loadTexture("resources/books.jpg");
+    unsigned int relicTexture = loadTexture("resources/relic.jpg");
+    unsigned int bookLeftTexture  = loadTexture("resources/bookside1.jpg");
+    unsigned int bookRightTexture = loadTexture("resources/bookside2.jpg");
+    unsigned int bookTopTexture   = loadTexture("resources/bookspine.jpg");
 
     // tell opengl for each sampler to which texture unit it belongs to (only has to be done once)
     // -------------------------------------------------------------------------------------------
     ourShader.use();
     ourShader.setInt("texture1", 0);
 
-    static float angle = 0.0f;
+    //static float angle = 0.0f;
 
     // render loop
     // -----------
@@ -97,14 +105,23 @@ int main() {
         drawMesh(floor);
 
 
-        // cube texture
-        glBindTexture(GL_TEXTURE_2D, cubeTexture);
-        model = glm::translate(model, glm::vec3(0.0f, 2.5f, 0.0f));
-        angle += 10 * deltaTime;
-        model = glm::rotate(model, glm::radians(10.0f), glm::vec3(cos(angle), 1.0f, sin(angle)));
-        ourShader.setMat4("model", model);
-        drawMesh(cube);
+        // // cube texture
+        // glBindTexture(GL_TEXTURE_2D, cubeTexture);
+        // model = glm::translate(model, glm::vec3(0.0f, 2.5f, 0.0f));
+        // angle += 10 * deltaTime;
+        // model = glm::rotate(model, glm::radians(10.0f), glm::vec3(cos(angle), 1.0f, sin(angle)));
+        // ourShader.setMat4("model", model);
+        // drawMesh(cube);
 
+
+        //furniture placeholders
+        drawDesk(ourShader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -3.2f));
+        drawChair(ourShader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -3.75f));
+        drawBookshelf(ourShader, cube, woodTexture, bookTexture, bookLeftTexture, bookRightTexture, bookTopTexture, glm::vec3(2.5f, 0.0f, -3.2f), -90.0f);
+
+        //animated object and pedestal
+        drawPedestal(ourShader, cube, cubeTexture, glm::vec3(0.0f, 0.0f, -6.2f));
+        drawAnimatedRelic(ourShader, cube, relicTexture, glm::vec3(0.0f, 2.0f, -6.2f), currentFrame);
 
         // activate shader
         ourShader.use();
@@ -129,6 +146,14 @@ int main() {
     deleteMesh(floor);
     glDeleteTextures(1, &floorTexture);
     glDeleteTextures(1, &cubeTexture);
+    glDeleteTextures(1, &floorTexture);
+    glDeleteTextures(1, &woodTexture);
+    glDeleteTextures(1, &paperTexture);
+    glDeleteTextures(1, &bookTexture);
+    glDeleteTextures(1, &relicTexture);
+    glDeleteTextures(1, &bookLeftTexture);
+    glDeleteTextures(1, &bookRightTexture);
+    glDeleteTextures(1, &bookTopTexture);
 
     // glfw: terminate, clearing all previously allocated GLFW resources.
     // ------------------------------------------------------------------
