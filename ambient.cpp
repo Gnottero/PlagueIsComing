@@ -6,9 +6,9 @@
 
 #include "gl_utils.h"
 
-Mesh lWallMesh, rWallMesh, fWallMesh, bWallMesh, ceilingMesh, floorMesh;
-unsigned int lWallTexture, rWallTexture, fWallTexture, bWallTexture,
-    ceilingTexture, floorTexture;
+static Mesh lWallMesh, rWallMesh, fWallMesh, bWallMesh, ceilingMesh, floorMesh;
+static unsigned int lWallTexture, rWallTexture, fWallTexture, bWallTexture,
+                    ceilingTexture, floorTexture;
 static float length, width, height, halfL, halfW, halfH;
 static bool text_set = false;
 
@@ -23,12 +23,12 @@ void createRoom(float room_length, float room_width, float room_height)
   halfW = width  / 2.0f;
   halfH = height / 2.0f;
 
-  lWallMesh = createVerticalFlatQuad(height, length, 6.0f);
-  rWallMesh = createVerticalFlatQuad(height, length, 6.0f);
-  fWallMesh = createVerticalFlatQuad(height, width, 6.0f);
-  bWallMesh = createVerticalFlatQuad(height, width, 6.0f);
+  lWallMesh = createVerticalFlatQuad(height, length, 4.0f);
+  rWallMesh = createVerticalFlatQuad(height, length, 4.0f);
+  fWallMesh = createVerticalFlatQuad(height, width, 4.0f);
+  bWallMesh = createVerticalFlatQuad(height, width, 4.0f);
   ceilingMesh = createVerticalFlatQuad(length, width, 6.0f);
-  floorMesh = createVerticalFlatQuad(length, width, 6.0f);
+  floorMesh = createVerticalFlatQuad(length, width, 10.0f);
 }
 
 void setRoomTextures(const char *leftTex, const char *rightTex, const char *frontTex,

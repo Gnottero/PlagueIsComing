@@ -55,8 +55,10 @@ int main() {
     // ------
     Mesh cube = createCube();
     Mesh floor = createPlane(32, 1);
-    createRoom(14.0f, 10.0f, 8.0f);
-    setRoomTextures("resources/wall.png", "resources/wall.png", "resources/wall.png", "resources/wall.png", "resources/ceiling.png", "resources/floor.png");
+
+    // creates room with custom size and then specifies the textures for the walls
+    createRoom(12.0f, 8.0f, 4.0f);
+    setRoomTextures("resources/rock_wall.jpg", "resources/rock_wall.jpg", "resources/rock_wall.jpg", "resources/rock_wall.jpg", "resources/wood2.jpg", "resources/worn_wood.jpg");
 
     // textures
     // --------
@@ -85,7 +87,6 @@ int main() {
         float currentFrame = static_cast<float>(glfwGetTime());
         deltaTime = currentFrame - lastFrame;
         lastFrame = currentFrame;
-
         // input
         // -----
         processInput(window);
@@ -95,19 +96,28 @@ int main() {
         // ------
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-        drawRoom(ourShader);
+                
+        // activate shader
+        ourShader.use();
+        
+        // pass projection matrix to shader (note that in this case it could change every frame)
+        glm::mat4 projection = glm::perspective(glm::radians(camera.zoom), (float)scrWidth / (float)scrHeight, 0.1f, 100.0f);
+        ourShader.setMat4("projection", projection);
+        
+        // camera/view transformation
+        glm::mat4 view = camera.getViewMatrix();
+        ourShader.setMat4("view", view);
         // glm::mat4 model = glm::mat4(1.0f);
-
+        
         // // bind textures on corresponding texture units
         // glActiveTexture(GL_TEXTURE0);
-
+        
         // // floor texture
         // glBindTexture(GL_TEXTURE_2D, floorTexture);
         // ourShader.setMat4("model", model);
         // drawMesh(floor);
-
-
+        
+        
         // // cube texture
         // glBindTexture(GL_TEXTURE_2D, cubeTexture);
         // model = glm::translate(model, glm::vec3(0.0f, 2.5f, 0.0f));
@@ -115,28 +125,20 @@ int main() {
         // model = glm::rotate(model, glm::radians(10.0f), glm::vec3(cos(angle), 1.0f, sin(angle)));
         // ourShader.setMat4("model", model);
         // drawMesh(cube);
-
-
+        
+        
         //furniture placeholders
-        drawDesk(ourShader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -3.2f));
-        drawChair(ourShader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -3.75f));
-        drawBookshelf(ourShader, cube, woodTexture, bookTexture, bookLeftTexture, bookRightTexture, bookTopTexture, glm::vec3(2.5f, 0.0f, -3.2f), -90.0f);
-
+        drawDesk(ourShader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -2.2f));
+        drawChair(ourShader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -2.75f));
+        drawBookshelf(ourShader, cube, woodTexture, bookTexture, bookLeftTexture, bookRightTexture, bookTopTexture, glm::vec3(3.7f, 0.0f, -2.2f), -90.0f);
+        
         //animated object and pedestal
-        drawPedestal(ourShader, cube, cubeTexture, glm::vec3(0.0f, 0.0f, -6.2f));
-        drawAnimatedRelic(ourShader, cube, relicTexture, glm::vec3(0.0f, 2.0f, -6.2f), currentFrame);
+        drawPedestal(ourShader, cube, cubeTexture, glm::vec3(0.0f, 0.0f, -5.2f));
+        drawAnimatedRelic(ourShader, cube, relicTexture, glm::vec3(0.0f, 2.0f, -5.2f), currentFrame);
 
-        // activate shader
-        ourShader.use();
-
-        // pass projection matrix to shader (note that in this case it could change every frame)
-        glm::mat4 projection = glm::perspective(glm::radians(camera.zoom), (float)scrWidth / (float)scrHeight, 0.1f, 100.0f);
-        ourShader.setMat4("projection", projection);
-
-        // camera/view transformation
-        glm::mat4 view = camera.getViewMatrix();
-        ourShader.setMat4("view", view);
-
+        // draws the 6 walls
+        drawRoom(ourShader);
+        
         // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
         // -------------------------------------------------------------------------------
         glfwSwapBuffers(window);
