@@ -9,7 +9,7 @@
 #include "shader_s.h"
 #include "camera.h"
 #include "furniture.h"
-
+#include "ambient.h"
 
 void framebufferSizeCallback(GLFWwindow* window, int width, int height);
 void mouseCallback(GLFWwindow* window, double xpos, double ypos);
@@ -55,6 +55,8 @@ int main() {
     // ------
     Mesh cube = createCube();
     Mesh floor = createPlane(32, 1);
+    createRoom(14.0f, 10.0f, 8.0f);
+    setRoomTextures("resources/wall.png", "resources/wall.png", "resources/wall.png", "resources/wall.png", "resources/ceiling.png", "resources/floor.png");
 
     // textures
     // --------
@@ -94,15 +96,16 @@ int main() {
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        glm::mat4 model = glm::mat4(1.0f);
+        drawRoom(ourShader);
+        // glm::mat4 model = glm::mat4(1.0f);
 
-        // bind textures on corresponding texture units
-        glActiveTexture(GL_TEXTURE0);
+        // // bind textures on corresponding texture units
+        // glActiveTexture(GL_TEXTURE0);
 
-        // floor texture
-        glBindTexture(GL_TEXTURE_2D, floorTexture);
-        ourShader.setMat4("model", model);
-        drawMesh(floor);
+        // // floor texture
+        // glBindTexture(GL_TEXTURE_2D, floorTexture);
+        // ourShader.setMat4("model", model);
+        // drawMesh(floor);
 
 
         // // cube texture
@@ -154,7 +157,7 @@ int main() {
     glDeleteTextures(1, &bookLeftTexture);
     glDeleteTextures(1, &bookRightTexture);
     glDeleteTextures(1, &bookTopTexture);
-
+    deleteRoom();
     // glfw: terminate, clearing all previously allocated GLFW resources.
     // ------------------------------------------------------------------
     glfwTerminate();

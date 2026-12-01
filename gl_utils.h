@@ -54,6 +54,11 @@ Mesh createCube();
 // e.g. createPlane(32) -> 32x32 floor with the texture repeated once per block
 Mesh createPlane(float size, float tileSize = 1.0f);
 
+// vertical 2D quad, good for walls
+// height and width define the size of the quad. 
+// tileSize: how big one copy of the texture is, 1 = one block like minecraft (for reference)
+Mesh createVerticalFlatQuad(float height, float width, float tileSize = 1.0f);
+
 // binds the VAO and draws it
 // set the shader, the model matrix and the texture BEFORE calling this
 void drawMesh(const Mesh& mesh);

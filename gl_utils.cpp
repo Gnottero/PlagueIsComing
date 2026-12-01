@@ -158,6 +158,26 @@ Mesh createPlane(float size, float tileSize) {
     return createMesh(vertices, sizeof(vertices));
 }
 
+Mesh createVerticalFlatQuad(float height, float width, float tileSize) {
+    const float hh = height / 2.0f;     
+    const float hw = width / 2.0f;      
+
+    const float u = width / tileSize;  
+    const float v = height / tileSize; 
+
+    const float vertices[] = {
+        // positions      // tex coords
+        -hw, -hh, 0.0f,     0.0f, v,
+         hw, -hh, 0.0f,     u,    v,
+         hw,  hh, 0.0f,     u,    0.0f,
+
+         hw,  hh,  0.0f,     u,    0.0f,
+        -hw,  hh,  0.0f,     0.0f, 0.0f,
+        -hw, -hh,  0.0f,     0.0f, v,
+    };
+    return createMesh(vertices, sizeof(vertices));
+}
+
 void drawMesh(const Mesh& mesh) {
     glBindVertexArray(mesh.VAO);
     glDrawArrays(GL_TRIANGLES, 0, mesh.vertexCount);
