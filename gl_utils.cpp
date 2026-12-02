@@ -32,6 +32,9 @@ GLFWwindow* createWindow(int width, int height, const char* title) {
         glfwTerminate();
         return nullptr;
     }
+    int w, h;
+    glfwGetFramebufferSize(window, &w, &h);
+    glViewport(0, 0, w, h);    
     return window;
 }
 
