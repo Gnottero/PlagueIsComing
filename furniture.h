@@ -9,6 +9,20 @@
 #include "gl_utils.h"
 #include "shader_s.h"
 
+//textures for a block of books, one for each side of it
+struct BookTextures {
+    unsigned int spines;     //front face
+    unsigned int leftCover;  //left and back faces
+    unsigned int rightCover; //right face
+    unsigned int pages;      //top and bottom faces
+};
+
+//base transform of a piece of furniture: where it stands and how it's turned (degrees around y)
+inline glm::mat4 furnitureTransform(glm::vec3 pos, float rotY = 0.0f) {
+    glm::mat4 base = glm::translate(glm::mat4(1.0f), pos);
+    return glm::rotate(base, glm::radians(rotY), glm::vec3(0.0f, 1.0f, 0.0f));
+}
+
 //draws a scaled cube relative to a furniture's base transform
 inline void drawBox(const Shader& shader, const Mesh& cube, glm::mat4 base, glm::vec3 pos, glm::vec3 size) {
     base = glm::translate(base, pos);
@@ -19,9 +33,7 @@ inline void drawBox(const Shader& shader, const Mesh& cube, glm::mat4 base, glm:
 
 //desk with a letter on it
 inline void drawDesk(const Shader& shader, const Mesh& cube, unsigned int woodTex, unsigned int paperTex, glm::vec3 pos, float rotY = 0.0f) {
-    glm::mat4 base = glm::mat4(1.0f);
-    base = glm::translate(base, pos);
-    base = glm::rotate(base, glm::radians(rotY), glm::vec3(0.0f, 1.0f, 0.0f));
+    glm::mat4 base = furnitureTransform(pos, rotY);
 
     glBindTexture(GL_TEXTURE_2D, woodTex);
     drawBox(shader, cube, base, glm::vec3(0.0f, 0.80f, 0.0f), glm::vec3(2.0f, 0.1f, 1.0f)); //top
@@ -41,9 +53,7 @@ inline void drawDesk(const Shader& shader, const Mesh& cube, unsigned int woodTe
 
 //chair
 inline void drawChair(const Shader& shader, const Mesh& cube, unsigned int woodTex, glm::vec3 pos, float rotY = 0.0f) {
-    glm::mat4 base = glm::mat4(1.0f);
-    base = glm::translate(base, pos);
-    base = glm::rotate(base, glm::radians(rotY), glm::vec3(0.0f, 1.0f, 0.0f));
+    glm::mat4 base = furnitureTransform(pos, rotY);
 
     glBindTexture(GL_TEXTURE_2D, woodTex);
     drawBox(shader, cube, base, glm::vec3(0.0f, 0.43f, 0.0f), glm::vec3(0.55f, 0.06f, 0.55f)); //seat
@@ -55,51 +65,49 @@ inline void drawChair(const Shader& shader, const Mesh& cube, unsigned int woodT
 }
 
 //book block with diff textures for spines, left/right sides, and top
-inline void drawBooks(const Shader& shader, const Mesh& cube, glm::mat4 base, glm::vec3 pos, glm::vec3 size, unsigned int spineTex, unsigned int leftTex, unsigned int rightTex, unsigned int topTex) {
+inline void drawBooks(const Shader& shader, const Mesh& cube, glm::mat4 base, glm::vec3 pos, glm::vec3 size, const BookTextures& textures) {
     base = glm::translate(base, pos);
     base = glm::scale(base, size);
     shader.setMat4("model", base);
-    glBindVertexArray(cube.VAO);
 
     //book spine
-    glBindTexture(GL_TEXTURE_2D, spineTex);
-    glDrawArrays(GL_TRIANGLES, 6, 6);
+    glBindTexture(GL_TEXTURE_2D, textures.spines);
+    drawMeshRange(cube, CUBE_FRONT * INDICES_PER_FACE, INDICES_PER_FACE);
 
     //left
-    glBindTexture(GL_TEXTURE_2D, leftTex);
-    glDrawArrays(GL_TRIANGLES, 0, 6);
-    glDrawArrays(GL_TRIANGLES, 12, 6);
+    glBindTexture(GL_TEXTURE_2D, textures.leftCover);
+    drawMeshRange(cube, CUBE_BACK * INDICES_PER_FACE, INDICES_PER_FACE);
+    drawMeshRange(cube, CUBE_LEFT * INDICES_PER_FACE, INDICES_PER_FACE);
 
     //right
-    glBindTexture(GL_TEXTURE_2D, rightTex);
-    glDrawArrays(GL_TRIANGLES, 18, 6);
+    glBindTexture(GL_TEXTURE_2D, textures.rightCover);
+    drawMeshRange(cube, CUBE_RIGHT * INDICES_PER_FACE, INDICES_PER_FACE);
 
     //bottom & top
-    glBindTexture(GL_TEXTURE_2D, topTex);
-    glDrawArrays(GL_TRIANGLES, 24, 12);
+    glBindTexture(GL_TEXTURE_2D, textures.pages);
+    drawMeshRange(cube, CUBE_BOTTOM * INDICES_PER_FACE, 2 * INDICES_PER_FACE);
 }
 
 //bookshelf with book
-inline void drawBookshelf(const Shader& shader, const Mesh& cube, unsigned int woodTex, unsigned int bookTex, unsigned int bookLeftTex, unsigned int bookRightTex, unsigned int bookTopTex, glm::vec3 pos, float rotY = 0.0f) {
-    glm::mat4 base = glm::mat4(1.0f);
-    base = glm::translate(base, pos);
-    base = glm::rotate(base, glm::radians(rotY), glm::vec3(0.0f, 1.0f, 0.0f));
+inline void drawBookshelf(const Shader& shader, const Mesh& cube, unsigned int woodTex, const BookTextures& books, glm::vec3 pos, float rotY = 0.0f) {
+    glm::mat4 base = furnitureTransform(pos, rotY);
 
     glBindTexture(GL_TEXTURE_2D, woodTex);
     drawBox(shader, cube, base, glm::vec3(-0.87f, 1.2f,  0.0f),  glm::vec3(0.06f, 2.4f, 0.45f));
     drawBox(shader, cube, base, glm::vec3( 0.87f, 1.2f,  0.0f),  glm::vec3(0.06f, 2.4f, 0.45f));
-    drawBox(shader, cube, base, glm::vec3( 0.0f,  1.2f, -0.20f), glm::vec3(1.80f, 2.4f, 0.05f));
+    //back panel: fits between the sides and stops where the shelves start, so no faces overlap (z-fighting)
+    drawBox(shader, cube, base, glm::vec3( 0.0f,  1.2f, -0.2025f), glm::vec3(1.68f, 2.4f, 0.045f));
 
     for (int i = 0; i < 5; i++)
         drawBox(shader, cube, base, glm::vec3(0.0f, 0.03f + i * 0.585f, 0.02f), glm::vec3(1.68f, 0.06f, 0.40f));
 
-    drawBooks(shader, cube, base, glm::vec3(-0.4f, 0.805f, 0.02f), glm::vec3(0.45f, 0.32f, 0.25f), bookTex, bookLeftTex, bookRightTex, bookTopTex);
-    drawBooks(shader, cube, base, glm::vec3( 0.3f, 0.785f, 0.02f), glm::vec3(0.35f, 0.28f, 0.25f), bookTex, bookLeftTex, bookRightTex, bookTopTex);
-    drawBooks(shader, cube, base, glm::vec3(-0.1f, 1.38f,  0.02f), glm::vec3(0.55f, 0.30f, 0.25f), bookTex, bookLeftTex, bookRightTex, bookTopTex);
+    drawBooks(shader, cube, base, glm::vec3(-0.4f, 0.805f, 0.02f), glm::vec3(0.45f, 0.32f, 0.25f), books);
+    drawBooks(shader, cube, base, glm::vec3( 0.3f, 0.785f, 0.02f), glm::vec3(0.35f, 0.28f, 0.25f), books);
+    drawBooks(shader, cube, base, glm::vec3(-0.1f, 1.38f,  0.02f), glm::vec3(0.55f, 0.30f, 0.25f), books);
 }
 //stone pedestal
 inline void drawPedestal(const Shader& shader, const Mesh& cube, unsigned int stoneTex, glm::vec3 pos) {
-    glm::mat4 base = glm::translate(glm::mat4(1.0f), pos);
+    glm::mat4 base = furnitureTransform(pos);
 
     glBindTexture(GL_TEXTURE_2D, stoneTex);
     drawBox(shader, cube, base, glm::vec3(0.0f, 0.10f,  0.0f), glm::vec3(1.2f, 0.20f, 1.2f));

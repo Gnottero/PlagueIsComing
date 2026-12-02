@@ -1,4 +1,3 @@
-#include <cmath>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include "gl_utils.h"
@@ -46,6 +45,10 @@ int main() {
     // configure global opengl state
     // -----------------------------
     glEnable(GL_DEPTH_TEST);
+    // don't draw the faces we're looking at from behind
+    glEnable(GL_CULL_FACE);
+    glCullFace(GL_BACK);
+    glFrontFace(GL_CCW);
 
     // build and compile our shader program
     // ------------------------------------
@@ -54,7 +57,6 @@ int main() {
     // meshes
     // ------
     Mesh cube = createCube();
-    Mesh floor = createPlane(32, 1);
 
     // creates room with custom size and then specifies the textures for the walls
     createRoom(12.0f, 8.0f, 4.0f);
@@ -63,21 +65,20 @@ int main() {
     // textures
     // --------
     unsigned int cubeTexture = loadTexture("resources/blackstone.png");
-    unsigned int floorTexture = loadTexture("resources/acacia_log_top.png");
     unsigned int woodTexture  = loadTexture("resources/wood.png");
     unsigned int paperTexture = loadTexture("resources/paper.jpg");
-    unsigned int bookTexture  = loadTexture("resources/books.jpg");
     unsigned int relicTexture = loadTexture("resources/relic.jpg");
-    unsigned int bookLeftTexture  = loadTexture("resources/bookside1.jpg");
-    unsigned int bookRightTexture = loadTexture("resources/bookside2.jpg");
-    unsigned int bookTopTexture   = loadTexture("resources/bookspine.jpg");
+
+    BookTextures bookTextures;
+    bookTextures.spines     = loadTexture("resources/books.jpg");
+    bookTextures.leftCover  = loadTexture("resources/bookside1.jpg");
+    bookTextures.rightCover = loadTexture("resources/bookside2.jpg");
+    bookTextures.pages      = loadTexture("resources/bookspine.jpg");
 
     // tell opengl for each sampler to which texture unit it belongs to (only has to be done once)
     // -------------------------------------------------------------------------------------------
     ourShader.use();
     ourShader.setInt("texture1", 0);
-
-    //static float angle = 0.0f;
 
     // render loop
     // -----------
@@ -107,30 +108,14 @@ int main() {
         // camera/view transformation
         glm::mat4 view = camera.getViewMatrix();
         ourShader.setMat4("view", view);
-        // glm::mat4 model = glm::mat4(1.0f);
-        
-        // // bind textures on corresponding texture units
-        // glActiveTexture(GL_TEXTURE0);
-        
-        // // floor texture
-        // glBindTexture(GL_TEXTURE_2D, floorTexture);
-        // ourShader.setMat4("model", model);
-        // drawMesh(floor);
-        
-        
-        // // cube texture
-        // glBindTexture(GL_TEXTURE_2D, cubeTexture);
-        // model = glm::translate(model, glm::vec3(0.0f, 2.5f, 0.0f));
-        // angle += 10 * deltaTime;
-        // model = glm::rotate(model, glm::radians(10.0f), glm::vec3(cos(angle), 1.0f, sin(angle)));
-        // ourShader.setMat4("model", model);
-        // drawMesh(cube);
-        
-        
+
+        // the textures of everything we draw go on texture unit 0
+        glActiveTexture(GL_TEXTURE0);
+
         //furniture placeholders
         drawDesk(ourShader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -2.2f));
         drawChair(ourShader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -2.75f));
-        drawBookshelf(ourShader, cube, woodTexture, bookTexture, bookLeftTexture, bookRightTexture, bookTopTexture, glm::vec3(3.7f, 0.0f, -2.2f), -90.0f);
+        drawBookshelf(ourShader, cube, woodTexture, bookTextures, glm::vec3(3.7f, 0.0f, -2.2f), -90.0f);
         
         //animated object and pedestal
         drawPedestal(ourShader, cube, cubeTexture, glm::vec3(0.0f, 0.0f, -5.2f));
@@ -148,17 +133,14 @@ int main() {
     // optional: de-allocate all resources once they've outlived their purpose:
     // ------------------------------------------------------------------------
     deleteMesh(cube);
-    deleteMesh(floor);
-    glDeleteTextures(1, &floorTexture);
     glDeleteTextures(1, &cubeTexture);
-    glDeleteTextures(1, &floorTexture);
     glDeleteTextures(1, &woodTexture);
     glDeleteTextures(1, &paperTexture);
-    glDeleteTextures(1, &bookTexture);
     glDeleteTextures(1, &relicTexture);
-    glDeleteTextures(1, &bookLeftTexture);
-    glDeleteTextures(1, &bookRightTexture);
-    glDeleteTextures(1, &bookTopTexture);
+    glDeleteTextures(1, &bookTextures.spines);
+    glDeleteTextures(1, &bookTextures.leftCover);
+    glDeleteTextures(1, &bookTextures.rightCover);
+    glDeleteTextures(1, &bookTextures.pages);
     deleteRoom();
     // glfw: terminate, clearing all previously allocated GLFW resources.
     // ------------------------------------------------------------------
@@ -173,19 +155,19 @@ void processInput(GLFWwindow* window) {
         glfwSetWindowShouldClose(window, true);
 
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        camera.processMovement(FORWARD, deltaTime);
+        camera.processMovement(FORWARD);
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        camera.processMovement(BACKWARD, deltaTime);
+        camera.processMovement(BACKWARD);
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        camera.processMovement(LEFT, deltaTime);
+        camera.processMovement(LEFT);
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        camera.processMovement(RIGHT, deltaTime);
+        camera.processMovement(RIGHT);
     if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
-        camera.processMovement(JUMP, deltaTime);
+        camera.processMovement(JUMP);
     if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
-        camera.processMovement(CROUCH, deltaTime);
+        camera.processMovement(CROUCH);
     if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS)
-        camera.processMovement(SPRINT, deltaTime);
+        camera.processMovement(SPRINT);
 }
 
 // glfw: whenever the window size changed (by OS or user resize) this callback function executes

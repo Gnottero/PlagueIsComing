@@ -62,7 +62,7 @@ public:
 
     // Status
     bool isJumping   = false;
-    bool moving      = false; // Set by processMovement, consumed by update
+    glm::vec2 moveInput = glm::vec2(0.0f); // x = right, y = forward. Set by processMovement, consumed by update
     bool isCrouching = false; // Crouch state for this frame (persists until the next update)
     bool isSprinting = false; // Sprint state for this frame (persists until the next update)
     bool crouchHeld  = false; // Set by processMovement, consumed by update
@@ -101,15 +101,12 @@ public:
         return stats;
     }
 
-    void processMovement(Camera_Movement direction, float deltaTime) {
-        // Projection of the vector direction on the XZ plane (can be changed to implement fly camera, requires disabling the future collision system)
-        glm::vec3 walkFront = glm::normalize(glm::vec3(front.x, 0.0f, front.z));
-
-        glm::vec3 moveDir(0.0f);
-        if (direction == FORWARD)  moveDir += walkFront;
-        if (direction == BACKWARD) moveDir -= walkFront;
-        if (direction == RIGHT)    moveDir += right; // already horizontal (computed in updateVectors)
-        if (direction == LEFT)     moveDir -= right;
+    // Only records the input, the actual movement happens in update
+    void processMovement(Camera_Movement direction) {
+        if (direction == FORWARD)  moveInput.y += 1.0f;
+        if (direction == BACKWARD) moveInput.y -= 1.0f;
+        if (direction == RIGHT)    moveInput.x += 1.0f;
+        if (direction == LEFT)     moveInput.x -= 1.0f;
 
         if (direction == JUMP && !isJumping) {
             velocityY = jumpSpeed;
@@ -121,14 +118,9 @@ public:
 
         if (direction == SPRINT)
             sprintHeld = true;
-
-        if (glm::length(moveDir) > 0.0f) {
-            position += glm::normalize(moveDir) * getMovementStats().speed * deltaTime;
-            moving = true;
-        }
     }
 
-    // Call once per frame (even with no input): handles jumping physics and step bobbing
+    // Call once per frame (even with no input): handles walking, jumping physics and step bobbing
     void update(float deltaTime) {
         // Latch crouch/sprint input: the states stay valid until the next update,
         // so movement speed is correct regardless of key processing order
@@ -138,6 +130,18 @@ public:
         sprintHeld  = false;
 
         const MovementStats stats = getMovementStats();
+
+        // Walking: all the pressed directions are combined and normalized once,
+        // so moving diagonally isn't faster. Opposite keys cancel each other out
+        const bool moving = moveInput != glm::vec2(0.0f);
+        if (moving) {
+            // Projection of the vector direction on the XZ plane (can be changed to implement fly camera, requires disabling the future collision system)
+            glm::vec3 walkFront = glm::normalize(glm::vec3(front.x, 0.0f, front.z));
+            // right is already horizontal (computed in updateVectors)
+            glm::vec3 moveDir = walkFront * moveInput.y + right * moveInput.x;
+            position += glm::normalize(moveDir) * stats.speed * deltaTime;
+        }
+        moveInput = glm::vec2(0.0f);
 
         // Jump physics work on the body height only, independent of crouching
         if (isJumping) {
@@ -161,7 +165,6 @@ public:
         } else {
             bobTimer = 0.0f;
         }
-        moving = false;
 
         position.y = eyeHeight - crouchOffset + jumpHeight + bobOffset;
     }
