@@ -50,19 +50,8 @@ struct Mesh {
 Mesh createMesh(const float* vertices, std::size_t vertexBytes,
                 const unsigned int* indices, std::size_t indexBytes);
 
-// order of the faces inside the cube's EBO, useful with drawMeshRange
-enum CubeFace {
-    CUBE_BACK,   // -z
-    CUBE_FRONT,  // +z
-    CUBE_LEFT,   // -x
-    CUBE_RIGHT,  // +x
-    CUBE_BOTTOM, // -y
-    CUBE_TOP     // +y
-};
-
-constexpr int INDICES_PER_FACE = 6; // 2 triangles
-
 // basic 1x1x1 cube centered in the origin, every face has the whole texture on it
+// (need a different texture on each face? build it from 6 createVerticalFlatQuad(1, 1, 1), see drawBooks)
 // 24 vertices and not 8: corners are shared by 3 faces but need different tex coords on each
 Mesh createCube();
 
@@ -82,10 +71,6 @@ Mesh createVerticalFlatQuad(float height, float width, float tileSize = 1.0f);
 // binds the VAO and draws it
 // set the shader, the model matrix and the texture BEFORE calling this
 void drawMesh(const Mesh& mesh);
-
-// same but draws only indexCount indices starting from firstIndex
-// e.g. only the top of a cube: drawMeshRange(cube, CUBE_TOP * INDICES_PER_FACE, INDICES_PER_FACE)
-void drawMeshRange(const Mesh& mesh, GLsizei firstIndex, GLsizei indexCount);
 
 // deletes VAO, VBO and EBO, it's fine to call it twice
 void deleteMesh(Mesh& mesh);
