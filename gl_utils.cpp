@@ -104,7 +104,7 @@ Mesh createMesh(const float* vertices, std::size_t vertexBytes,
 }
 
 Mesh createCube() {
-    // 4 vertices per face, faces in the same order as the CubeFace enum
+    // 4 vertices per face
     static const float vertices[] = {
         // positions          // tex coords
         // back
@@ -177,10 +177,10 @@ Mesh createVerticalFlatQuad(float height, float width, float tileSize) {
 
     const float vertices[] = {
         // positions      // tex coords
-        -hw, -hh, 0.0f,     0.0f, v,
-         hw, -hh, 0.0f,     u,    v,
-         hw,  hh, 0.0f,     u,    0.0f,
-        -hw,  hh, 0.0f,     0.0f, 0.0f
+        -hw, -hh, 0.0f,     0.0f, 0.0f,
+         hw, -hh, 0.0f,     u,    0.0f,
+         hw,  hh, 0.0f,     u,    v,
+        -hw,  hh, 0.0f,     0.0f, v
     };
     // counter-clockwise seen from +z, which is the side that faces the room
     const unsigned int indices[] = {
@@ -191,14 +191,8 @@ Mesh createVerticalFlatQuad(float height, float width, float tileSize) {
 }
 
 void drawMesh(const Mesh& mesh) {
-    drawMeshRange(mesh, 0, mesh.indexCount);
-}
-
-void drawMeshRange(const Mesh& mesh, GLsizei firstIndex, GLsizei indexCount) {
     glBindVertexArray(mesh.VAO);
-    // with an EBO bound the last argument is an offset in bytes, not in indices
-    const void* offset = reinterpret_cast<const void*>(firstIndex * sizeof(unsigned int));
-    glDrawElements(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, offset);
+    glDrawElements(GL_TRIANGLES, mesh.indexCount, GL_UNSIGNED_INT, 0);
 }
 
 void deleteMesh(Mesh& mesh) {

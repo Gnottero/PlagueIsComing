@@ -57,6 +57,7 @@ int main() {
     // meshes
     // ------
     Mesh cube = createCube();
+    Mesh unitQuad = createVerticalFlatQuad(1.0f, 1.0f, 1.0f); // 1x1 quad with the whole texture, used to build the books
 
     // creates room with custom size and then specifies the textures for the walls
     createRoom(12.0f, 8.0f, 4.0f);
@@ -115,7 +116,7 @@ int main() {
         //furniture placeholders
         drawDesk(ourShader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -2.2f));
         drawChair(ourShader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -2.75f));
-        drawBookshelf(ourShader, cube, woodTexture, bookTextures, glm::vec3(3.7f, 0.0f, -2.2f), -90.0f);
+        drawBookshelf(ourShader, cube, unitQuad, woodTexture, bookTextures, glm::vec3(3.7f, 0.0f, -2.2f), -90.0f);
         
         //animated object and pedestal
         drawPedestal(ourShader, cube, cubeTexture, glm::vec3(0.0f, 0.0f, -5.2f));
@@ -133,6 +134,7 @@ int main() {
     // optional: de-allocate all resources once they've outlived their purpose:
     // ------------------------------------------------------------------------
     deleteMesh(cube);
+    deleteMesh(unitQuad);
     glDeleteTextures(1, &cubeTexture);
     glDeleteTextures(1, &woodTexture);
     glDeleteTextures(1, &paperTexture);
