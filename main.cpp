@@ -80,10 +80,23 @@ int main() {
     // -------------------------------------------------------------------------------------------
     ourShader.use();
     ourShader.setInt("texture1", 0);
+    ourShader.setVec3("light.position", glm::vec3(-0.5f, 1.0f, -2.2f));
+    ourShader.setVec3("light.ambient", glm::vec3(1.0f, 0.58f, 0.16f) * 0.15f);
+    ourShader.setVec3("light.diffuse", glm::vec3(1.0f, 0.58f, 0.16f));
+    ourShader.setVec3("light.specular", glm::vec3(1.0f, 0.58f, 0.16f) * 0.5f);
+    ourShader.setFloat("light.constant", 1.0f);
+    ourShader.setFloat("light.linear", 0.24f);
+    ourShader.setFloat("light.constant", 0.1f);
 
+    Material obsidianMaterial = createMaterial(glm::vec3(0.05375, 0.05, 0.06625), glm::vec3(0.18275, 0.17, 0.22525), glm::vec3(1.0), 0.3 * 128);
+    Material emeraldMaterial = createMaterial(glm::vec3(0.0215, 0.1745, 0.0215), glm::vec3(0.07568, 0.61424, 0.07568), glm::vec3(0.633, 0.727811, 0.633), 0.6 * 128);
+    Material defaultMat = createMaterial(glm::vec3(1.0f), glm::vec3(1.0f), glm::vec3(0.0f), 32.0f);
+    Material woodMaterial = createMaterial(glm::vec3(0.3f), glm::vec3(0.8f), glm::vec3(0.05f), 8.0f);
     // render loop
     // -----------
     while (!glfwWindowShouldClose(window)) {
+        ourShader.setVec3("viewPos", camera.position);
+        setActiveMaterial(ourShader, defaultMat);
         // per-frame time logic
         // --------------------
         float currentFrame = static_cast<float>(glfwGetTime());
@@ -114,16 +127,20 @@ int main() {
         glActiveTexture(GL_TEXTURE0);
 
         //furniture placeholders
+        setActiveMaterial(ourShader, woodMaterial);
+        drawBookshelf(ourShader, cube, unitQuad, woodTexture, bookTextures, glm::vec3(3.7f, 0.0f, -2.2f), -90.0f);
         drawDesk(ourShader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -2.2f));
         drawChair(ourShader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -2.75f));
-        drawBookshelf(ourShader, cube, unitQuad, woodTexture, bookTextures, glm::vec3(3.7f, 0.0f, -2.2f), -90.0f);
         
         //animated object and pedestal
+        drawRoom(ourShader);
+        setActiveMaterial(ourShader, obsidianMaterial);
+
         drawPedestal(ourShader, cube, cubeTexture, glm::vec3(0.0f, 0.0f, -5.2f));
+        setActiveMaterial(ourShader, emeraldMaterial);
         drawAnimatedRelic(ourShader, cube, relicTexture, glm::vec3(0.0f, 2.0f, -5.2f), currentFrame);
 
         // draws the 6 walls
-        drawRoom(ourShader);
         
         // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
         // -------------------------------------------------------------------------------
