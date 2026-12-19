@@ -4,7 +4,7 @@
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-
+#include "model.h"
 #include "shader_s.h"
 #include "camera.h"
 #include "furniture.h"
@@ -53,11 +53,15 @@ int main() {
     // build and compile our shader program
     // ------------------------------------
     Shader ourShader("shaders/basic.vs", "shaders/basic.fs");
+    Shader modelShader("shaders/model.vs", "shaders/model.fs");
 
     // meshes
     // ------
     Mesh cube = createCube();
-    Mesh unitQuad = createVerticalFlatQuad(1.0f, 1.0f, 1.0f); // 1x1 quad with the whole texture, used to build the books
+
+    // models
+    // ------
+    Model bookshelfModel("resources/bookshelf/bookshelf.obj");
 
     // creates room with custom size and then specifies the textures for the walls
     createRoom(12.0f, 8.0f, 4.0f);
@@ -69,12 +73,6 @@ int main() {
     unsigned int woodTexture  = loadTexture("resources/wood.png");
     unsigned int paperTexture = loadTexture("resources/paper.jpg");
     unsigned int relicTexture = loadTexture("resources/relic.jpg");
-
-    BookTextures bookTextures;
-    bookTextures.spines     = loadTexture("resources/books.jpg");
-    bookTextures.leftCover  = loadTexture("resources/bookside1.jpg");
-    bookTextures.rightCover = loadTexture("resources/bookside2.jpg");
-    bookTextures.pages      = loadTexture("resources/bookspine.jpg");
 
     // tell opengl for each sampler to which texture unit it belongs to (only has to be done once)
     // -------------------------------------------------------------------------------------------
@@ -98,14 +96,14 @@ int main() {
         // ------
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-                
+
         // activate shader
         ourShader.use();
-        
+
         // pass projection matrix to shader (note that in this case it could change every frame)
         glm::mat4 projection = glm::perspective(glm::radians(camera.zoom), (float)scrWidth / (float)scrHeight, 0.1f, 100.0f);
         ourShader.setMat4("projection", projection);
-        
+
         // camera/view transformation
         glm::mat4 view = camera.getViewMatrix();
         ourShader.setMat4("view", view);
@@ -116,15 +114,20 @@ int main() {
         //furniture placeholders
         drawDesk(ourShader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -2.2f));
         drawChair(ourShader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -2.75f));
-        drawBookshelf(ourShader, cube, unitQuad, woodTexture, bookTextures, glm::vec3(3.7f, 0.0f, -2.2f), -90.0f);
-        
+
         //animated object and pedestal
         drawPedestal(ourShader, cube, cubeTexture, glm::vec3(0.0f, 0.0f, -5.2f));
         drawAnimatedRelic(ourShader, cube, relicTexture, glm::vec3(0.0f, 2.0f, -5.2f), currentFrame);
 
         // draws the 6 walls
         drawRoom(ourShader);
-        
+
+        // 3D models
+        modelShader.use();
+        modelShader.setMat4("projection", projection);
+        modelShader.setMat4("view", view);
+        drawBookshelf(modelShader, bookshelfModel, glm::vec3(3.7f, 0.0f, -2.2f), -90.0f);
+
         // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
         // -------------------------------------------------------------------------------
         glfwSwapBuffers(window);
@@ -134,15 +137,11 @@ int main() {
     // optional: de-allocate all resources once they've outlived their purpose:
     // ------------------------------------------------------------------------
     deleteMesh(cube);
-    deleteMesh(unitQuad);
+    bookshelfModel.deleteModel();
     glDeleteTextures(1, &cubeTexture);
     glDeleteTextures(1, &woodTexture);
     glDeleteTextures(1, &paperTexture);
     glDeleteTextures(1, &relicTexture);
-    glDeleteTextures(1, &bookTextures.spines);
-    glDeleteTextures(1, &bookTextures.leftCover);
-    glDeleteTextures(1, &bookTextures.rightCover);
-    glDeleteTextures(1, &bookTextures.pages);
     deleteRoom();
     // glfw: terminate, clearing all previously allocated GLFW resources.
     // ------------------------------------------------------------------
