@@ -98,6 +98,17 @@ Model::Part Model::loadPart(const aiMesh& source, const aiScene& scene, const st
         if (!id) //false here since assimp already flipped the uvs (aiProcess_FlipUVs)
             id = loadTexture((directory + '/' + file.C_Str()).c_str(), GL_REPEAT, false);
         texture = id;
+    } else {
+        //materials without a texture get a white one, or they would be drawn black
+        unsigned int& white = textures[""];
+        if (!white) {
+            const unsigned char pixel[] = { 255, 255, 255, 255 };
+            glGenTextures(1, &white);
+            glBindTexture(GL_TEXTURE_2D, white);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); // no mipmaps
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
+        }
+        texture = white;
     }
 
     return { uploadMesh(vertices, indices), texture, mat };

@@ -49,7 +49,8 @@ void main()
 	// specular 
 	vec3 viewDir = normalize(viewPos - FragPos);
     vec3 reflectDir = reflect(-lightDir, norm);
-    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+    // no highlight on faces turned away from the light
+    float spec = diff > 0.0 ? pow(max(dot(viewDir, reflectDir), 0.0), material.shininess) : 0.0;
     vec3 specular = light.specular * (spec * material.specular);
 
 	float attenuation = min(1.0/(light.constant + light.linear*dist + light.quadratic*dist*dist), 1.0);

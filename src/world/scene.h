@@ -51,7 +51,6 @@ public:
         glActiveTexture(GL_TEXTURE0);
         drawDesk(shader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -2.2f), woodMaterial);
         drawChair(shader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -2.75f), woodMaterial);
-        setActiveMaterial(shader, stoneMaterial);    
         drawPedestal(shader, cube, stoneTexture, glm::vec3(0.0f, 0.0f, -5.2f), stoneMaterial);
         drawAnimatedRelic(shader, cube, relicTexture, glm::vec3(0.0f, 2.0f, -5.2f), relicTime, emeraldMaterial);
         drawCandle(shader, cube, waxTexture, candle.position-glm::vec3(0.0, 0.3, 0.0), candleMaterial);
