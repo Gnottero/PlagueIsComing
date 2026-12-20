@@ -1,6 +1,6 @@
-#include "lighting.h"
+#include "render/lighting.h"
 
-void setActiveMaterial(Shader& ourShader, Material& material){
+void setActiveMaterial(const Shader& ourShader, const Material& material){
     ourShader.setVec3("material.ambient", material.ambient);
     ourShader.setVec3("material.diffuse", material.diffuse);
     ourShader.setVec3("material.specular", material.specular);
@@ -30,7 +30,7 @@ Light createLight(glm::vec3 position, glm::vec3 ambient, glm::vec3 diffusion, gl
 }
 
 
-void setActiveLight(Shader& ourShader, Light& light){
+void setActiveLight(const Shader& ourShader,const Light& light){
     ourShader.setVec3("light.position", light.position);
     ourShader.setVec3("light.ambient", light.ambient);
     ourShader.setVec3("light.diffuse", light.diffuse);

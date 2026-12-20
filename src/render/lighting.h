@@ -21,10 +21,15 @@ struct Light{
     float quadratic = 0.07f;
 
 };
-
+// create light with: ambient, diffusion, specular and shininess
 Material createMaterial(glm::vec3 ambient, glm::vec3 diffusion, glm::vec3 specular, float shininess);
-void setActiveMaterial(Shader& ourShader, Material& mat);
+// use passed material for the next draw calls, needs to be called before drawing Mesh
+void setActiveMaterial(const Shader& ourShader, const Material& mat);
+
+// create light with: position, ambient, diffusion, specular and attenuation parameters (constant, linear and quadratic)
 Light createLight(glm::vec3 position, glm::vec3 ambient, glm::vec3 diffusion, glm::vec3 specular, float constant, float linear, float quadratic);
-void setActiveLight(Shader& ourShader, Light& light);
+
+// only one light can be active at any time for one shader
+void setActiveLight(const Shader& ourShader, const Light& light);
 
 #endif

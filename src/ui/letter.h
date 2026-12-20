@@ -30,6 +30,7 @@ public:
         //the paper, in pixel coordinates like the text
         glDisable(GL_DEPTH_TEST);
         shader.use();
+        shader.setBool("unlit", true); // avoid calculating the lighing to improve visibility
         shader.setMat4("projection", glm::ortho(0.0f, (float)screenWidth, 0.0f, (float)screenHeight));
         shader.setMat4("view", glm::mat4(1.0f));
         glm::mat4 model = glm::translate(glm::mat4(1.0f), glm::vec3(centerX, centerY, 0.0f));
@@ -38,6 +39,7 @@ public:
         glBindTexture(GL_TEXTURE_2D, paperTexture);
         drawMesh(quad);
         glEnable(GL_DEPTH_TEST);
+        shader.setBool("unlit", false);
 
         //only redo the line splitting if the text or the window size changed
         if (content != lastContent || screenWidth != lastWidth || screenHeight != lastHeight) {

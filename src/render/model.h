@@ -8,7 +8,7 @@
 
 #include "render/gl_utils.h"
 #include "render/shader_s.h"
-
+#include "lighting.h"
 struct aiMesh;
 struct aiScene;
 
@@ -29,7 +29,7 @@ private:
     struct Part {
         Mesh mesh;
         unsigned int texture; //0 if the material has only a color
-        glm::vec3 color;
+        Material material;
     };
 
     std::vector<Part> parts;

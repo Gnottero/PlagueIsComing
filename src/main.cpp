@@ -102,7 +102,7 @@ int main() {
         // zoom and window size can change so we redo the projection every frame
         glm::mat4 projection = glm::perspective(glm::radians(camera.zoom), (float)scrWidth / (float)scrHeight, 0.1f, 100.0f);
         glm::mat4 view = camera.getViewMatrix();
-        scene.draw(projection, view, relic.time);
+        scene.draw(projection, view, camera.position, relic.time);
         hud.draw(scene, dialogue, interactables, lookedAt, projection * view, camera.position, INTERACT_KEY_NAME, scrWidth, scrHeight);
 
         // show the frame and read keyboard/mouse

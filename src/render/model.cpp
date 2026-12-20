@@ -73,9 +73,24 @@ Model::Part Model::loadPart(const aiMesh& source, const aiScene& scene, const st
     }
 
     const aiMaterial& material = *scene.mMaterials[source.mMaterialIndex];
-    aiColor3D color(1.0f, 1.0f, 1.0f);
-    material.Get(AI_MATKEY_COLOR_DIFFUSE, color); //if there's no color it stays white
 
+    // use values of material to create a Material object to pass to the shader
+    aiColor3D ka(0.8, 0.8, 0.8), kd(0.8f, 0.8f, 0.8f), ks(0.05f, 0.05f, 0.05f);
+    float shininess = 8.0f;
+    material.Get(AI_MATKEY_COLOR_AMBIENT, ka); 
+    material.Get(AI_MATKEY_COLOR_DIFFUSE, kd); 
+    material.Get(AI_MATKEY_COLOR_SPECULAR, ks);
+    material.Get(AI_MATKEY_SHININESS, shininess);
+    
+    glm::vec3 ambient = glm::vec3(ka.r, ka.g, ka.b);
+    glm::vec3 diffuse = glm::vec3(kd.r, kd.g, kd.b);
+    glm::vec3 specular = glm::vec3(ks.r, ks.g, ks.b);
+
+    // clamps values if blender export gives values that are too high
+    ambient = glm::min(ambient, glm::vec3(0.5f));
+    specular = glm::min(specular, glm::vec3(0.05f));
+    shininess = glm::clamp(shininess, 8.0f, 48.0f);
+    Material mat = createMaterial(ambient, diffuse, specular, shininess);
     unsigned int texture = 0;
     aiString file;
     if (material.GetTexture(aiTextureType_DIFFUSE, 0, &file) == aiReturn_SUCCESS) {
@@ -85,7 +100,7 @@ Model::Part Model::loadPart(const aiMesh& source, const aiScene& scene, const st
         texture = id;
     }
 
-    return { uploadMesh(vertices, indices), texture, glm::vec3(color.r, color.g, color.b) };
+    return { uploadMesh(vertices, indices), texture, mat };
 }
 
 void Model::draw(const Shader& shader) const {
@@ -93,8 +108,7 @@ void Model::draw(const Shader& shader) const {
     glActiveTexture(GL_TEXTURE0);
     for (const Part& part : parts) {
         glBindTexture(GL_TEXTURE_2D, part.texture);
-        shader.setBool("hasDiffuseTexture", part.texture != 0);
-        shader.setVec3("material.diffuseColor", part.color);
+        setActiveMaterial(shader, part.material);
         drawMesh(part.mesh);
     }
 }

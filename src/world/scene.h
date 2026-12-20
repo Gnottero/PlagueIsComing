@@ -8,7 +8,7 @@
 #include "render/shader_s.h"
 #include "world/ambient.h"
 #include "world/furniture.h"
-
+#include "render/lighting.h"
 //all the 3d stuff of the room, loaded once and freed at the end
 //it needs opengl, so create it after the window and destroy it before glfwTerminate
 class Scene {
@@ -24,56 +24,55 @@ public:
         setRoomTextures(wall, wall, wall, wall, "resources/wood2.jpg", "resources/worn_wood.jpg");
         shader.use();
         shader.setInt("texture1", 0);
-        Light candle;
-        glm::vec3 candleColor = glm::vec3(1.0f, 0.58f, 0.16f);
-
-        candle.position = glm::vec3(-0.5f, 1.3f, -2.2f);
-        candle.ambient = candleColor * 0.15f;
-        candle.diffuse = candleColor;
-        candle.specular = candleColor * 0.5f;
-        candle.constant = 0.7;
-        candle.linear = 0.1f;
-        candle.quadratic = 0.05f;
-        setActiveLight(shader, candle);
+        glm::vec3 candleColor(1.0f, 0.62f, 0.3f);
+        candle = createLight(glm::vec3(-0.5f, 1.2f, -2.2f),
+                             candleColor * 0.3f, candleColor, candleColor * 0.6f,
+                             0.7f, 0.1f, 0.05f);
+  
     }
 
     ~Scene() {
         deleteMesh(cube);
         deleteMesh(quad);
-        const unsigned int textures[] = { paperTexture, stoneTexture, woodTexture, relicTexture };
-        glDeleteTextures(4, textures);
+        const unsigned int textures[] = { paperTexture, stoneTexture, woodTexture, relicTexture, waxTexture };
+        glDeleteTextures(5, textures);
         deleteRoom();
     }
 
     Scene(const Scene&) = delete;
     Scene& operator=(const Scene&) = delete;
-
-    void draw(const glm::mat4& projection, const glm::mat4& view, float relicTime) {
+ 
+    void draw(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& viewPos, float relicTime) {
         shader.use();
         shader.setMat4("projection", projection);
         shader.setMat4("view", view);
+        shader.setVec3("viewPos", viewPos);
+        setActiveLight(shader, candle);
         glActiveTexture(GL_TEXTURE0);
-
-        drawDesk(shader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -2.2f));
-        drawChair(shader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -2.75f));
-        drawPedestal(shader, cube, stoneTexture, glm::vec3(0.0f, 0.0f, -5.2f));
-        drawAnimatedRelic(shader, cube, relicTexture, glm::vec3(0.0f, 2.0f, -5.2f), relicTime);
+        drawDesk(shader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -2.2f), woodMaterial);
+        drawChair(shader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -2.75f), woodMaterial);
+        setActiveMaterial(shader, stoneMaterial);    
+        drawPedestal(shader, cube, stoneTexture, glm::vec3(0.0f, 0.0f, -5.2f), stoneMaterial);
+        drawAnimatedRelic(shader, cube, relicTexture, glm::vec3(0.0f, 2.0f, -5.2f), relicTime, emeraldMaterial);
+        drawCandle(shader, cube, waxTexture, candle.position-glm::vec3(0.0, 0.3, 0.0), candleMaterial);
         drawRoom(shader);
 
-        //the blender models use another shader
-        modelShader.use();
-        modelShader.setMat4("projection", projection);
-        modelShader.setMat4("view", view);
-        modelShader.setMat4("model", furnitureTransform(glm::vec3(3.7f, 0.0f, -2.2f), -90.0f));
-        bookshelf.draw(modelShader);
+        shader.setMat4("model", furnitureTransform(glm::vec3(3.7f, 0.0f, -2.2f), -90.0f));
+        bookshelf.draw(shader);
     }
 
 private:
-    Shader modelShader{"shaders/model.vs", "shaders/model.fs"};
+    Light candle;
     Model bookshelf{"resources/Bookshelf/bookshelf.obj"};
     unsigned int stoneTexture = loadTexture("resources/blackstone.png");
     unsigned int woodTexture = loadTexture("resources/wood.png");
+    unsigned int waxTexture = loadTexture("resources/wax.png");
     unsigned int relicTexture = loadTexture("resources/relic.jpg");
+    Material woodMaterial  = createMaterial(glm::vec3(0.3f), glm::vec3(0.8f), glm::vec3(0.05f), 8.0f);
+    Material stoneMaterial = createMaterial(glm::vec3(0.3f), glm::vec3(0.8f), glm::vec3(0.005f), 8.0f);
+    Material emeraldMaterial = createMaterial(glm::vec3(0.6f), glm::vec3(1.0f), glm::vec3(0.25f, 0.45f, 0.35f), 48.0f);
+    Material candleMaterial = createMaterial(glm::vec3(0.6f), glm::vec3(1.0f), glm::vec3(0.01f), 8.0f);
+
 };
 
 #endif
