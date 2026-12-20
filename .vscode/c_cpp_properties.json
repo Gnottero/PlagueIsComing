@@ -3,9 +3,12 @@
         {
             "name": "Linux",
             "includePath": [
-                "${workspaceFolder}",
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/third_party/stb",
                 "${workspaceFolder}/third_party/glad/include",
-                "${workspaceFolder}/third_party/glm"
+                "${workspaceFolder}/third_party/glm",
+                "${workspaceFolder}/third_party/irrKlang/include",
+                "/usr/include/freetype2"
             ],
             "cStandard": "c17",
             "cppStandard": "c++17",

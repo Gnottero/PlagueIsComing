@@ -6,7 +6,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 
-// Movement values after applying the crouch/sprint modifiers for the current frame
+// speed, gravity etc. after applying crouch or sprint
 struct MovementStats {
     float speed;
     float gravity;
@@ -14,7 +14,7 @@ struct MovementStats {
     float bobAmount;
 };
 
-// Defines several possible options for camera movement. Used as abstraction to stay away from window-system specific input methods
+// possible moves, so the camera doesn't depend on the GLFW keys
 enum Camera_Movement {
     FORWARD,
     BACKWARD,
@@ -26,7 +26,7 @@ enum Camera_Movement {
 };
 
 
-// An abstract camera class that processes input and calculates the corresponding Euler Angles, Vectors and Matrices for use in OpenGL
+// first person camera, it keeps the position and where we look (yaw/pitch)
 class Camera {
 public:
     glm::vec3 position = glm::vec3(0.0f, 1.7f, 0.0f); // Eye position
@@ -82,8 +82,8 @@ public:
         return glm::lookAt(position, position + front, up);
     }
 
-    // Returns the movement values modified by the current status.
-    // Crouching takes priority over sprinting (you can't sprint while crouched).
+    // changes the base values if we're crouching or sprinting
+    // you can't sprint while crouched
     MovementStats getMovementStats() const {
         MovementStats stats{ speed, gravity, bobSpeed, bobAmount };
 
@@ -101,7 +101,7 @@ public:
         return stats;
     }
 
-    // Only records the input, the actual movement happens in update
+    // only saves which keys are pressed, the movement happens in update()
     void processMovement(Camera_Movement direction) {
         if (direction == FORWARD)  moveInput.y += 1.0f;
         if (direction == BACKWARD) moveInput.y -= 1.0f;
@@ -120,10 +120,11 @@ public:
             sprintHeld = true;
     }
 
-    // Call once per frame (even with no input): handles walking, jumping physics and step bobbing
+    // call it every frame even without keys, we could be in the middle of a jump
+    // walking, jumping and head bobbing
     void update(float deltaTime) {
-        // Latch crouch/sprint input: the states stay valid until the next update,
-        // so movement speed is correct regardless of key processing order
+        // save crouch/sprint for the next frame too, this way the order of the keys
+        // doesn't matter for the speed
         isCrouching = crouchHeld;
         crouchHeld  = false;
         isSprinting = sprintHeld && !isCrouching;
@@ -131,11 +132,11 @@ public:
 
         const MovementStats stats = getMovementStats();
 
-        // Walking: all the pressed directions are combined and normalized once,
-        // so moving diagonally isn't faster. Opposite keys cancel each other out
+        // sum the directions and normalize once, or else you go faster
+        // diagonally. opposite keys cancel each other
         const bool moving = moveInput != glm::vec2(0.0f);
         if (moving) {
-            // Projection of the vector direction on the XZ plane (can be changed to implement fly camera, requires disabling the future collision system)
+            // ignore the y of front, otherwise you fly when you look up
             glm::vec3 walkFront = glm::normalize(glm::vec3(front.x, 0.0f, front.z));
             // right is already horizontal (computed in updateVectors)
             glm::vec3 moveDir = walkFront * moveInput.y + right * moveInput.x;
@@ -143,7 +144,7 @@ public:
         }
         moveInput = glm::vec2(0.0f);
 
-        // Jump physics work on the body height only, independent of crouching
+        // this is only the jump, crouching is done below
         if (isJumping) {
             velocityY  -= stats.gravity * deltaTime;
             jumpHeight += velocityY * deltaTime;
@@ -154,7 +155,7 @@ public:
             }
         }
 
-        // Crouching only lowers the eye relative to the body, smoothly
+        // go down smoothly when crouching
         float targetCrouch = isCrouching ? (eyeHeight - baseCrouchY) : 0.0f;
         crouchOffset = glm::mix(crouchOffset, targetCrouch, glm::min(1.0f, 10.0f * deltaTime));
 
@@ -169,17 +170,19 @@ public:
         position.y = eyeHeight - crouchOffset + jumpHeight + bobOffset;
     }
 
-    // Mouse Input
+    // mouse moved: turn the head
     void processMouse(float xoffset, float yoffset) {
         yaw   += xoffset * sensitivity;
         pitch += yoffset * sensitivity;
 
+        // don't let it go straight up or down or the view flips
         if (pitch > 89.0f)  pitch = 89.0f;
         if (pitch < -89.0f) pitch = -89.0f;
 
         updateVectors();
     }
 
+    // scroll wheel = zoom
     void processMouseScroll(float yoffset) {
         zoom -= (float)yoffset;
         if (zoom < 1.0f)  zoom = 1.0f;
@@ -187,6 +190,7 @@ public:
     }
 
 private:
+    // get front, right and up from yaw and pitch
     void updateVectors() {
         glm::vec3 newFront;
         newFront.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));

@@ -1,5 +1,8 @@
 -xc++
 -std=c++17
--I.
+-Isrc
+-Ithird_party/stb
 -Ithird_party/glad/include
 -Ithird_party/glm
+-Ithird_party/irrKlang/include
+-I/usr/include/freetype2

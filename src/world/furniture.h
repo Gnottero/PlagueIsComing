@@ -6,9 +6,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "gl_utils.h"
-#include "shader_s.h"
-#include "model.h"
+#include "render/gl_utils.h"
+#include "render/shader_s.h"
 
 //base transform of a piece of furniture: where it stands and how it's turned (degrees around y)
 inline glm::mat4 furnitureTransform(glm::vec3 pos, float rotY = 0.0f) {
@@ -55,14 +54,6 @@ inline void drawChair(const Shader& shader, const Mesh& cube, unsigned int woodT
     drawBox(shader, cube, base, glm::vec3(-0.24f, 0.20f,  0.24f), glm::vec3(0.06f, 0.40f, 0.06f));
     drawBox(shader, cube, base, glm::vec3( 0.24f, 0.20f,  0.24f), glm::vec3(0.06f, 0.40f, 0.06f));
     drawBox(shader, cube, base, glm::vec3(0.0f, 0.73f, -0.245f), glm::vec3(0.55f, 0.54f, 0.06f)); //back
-}
-
-//bookshelf with book
-inline void drawBookshelf(const Shader& shader, const Model& bookshelf, glm::vec3 pos, float rotY = 0.0f, float scale = 1.0f) {
-    glm::mat4 model = furnitureTransform(pos, rotY);
-    model = glm::scale(model, glm::vec3(scale));
-    shader.setMat4("model", model);
-    bookshelf.Draw(shader);
 }
 
 //stone pedestal

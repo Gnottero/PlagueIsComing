@@ -4,6 +4,7 @@ build/
 *.obj
 *.a
 *.so
+!third_party/irrKlang/lib/*.so
 *.out
 PlagueIsComing
 

@@ -5,6 +5,7 @@ in vec2 TexCoord;
 
 uniform sampler2D texture1;
 
+// just the texture color for now, we don't have lights yet
 void main()
 {
 	FragColor = texture(texture1, TexCoord);
