@@ -1,7 +1,8 @@
 {
     "clangd.arguments": ["--query-driver=/usr/bin/g++"],
     "C_Cpp.default.includePath": [
-        "${workspaceFolder}",
+        "${workspaceFolder}/src",
+        "${workspaceFolder}/third_party/stb",
         "${workspaceFolder}/third_party/glad/include",
         "${workspaceFolder}/third_party/glm"
     ]

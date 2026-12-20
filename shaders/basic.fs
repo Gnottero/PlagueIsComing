@@ -29,6 +29,7 @@ struct Light {
 };
 
 uniform Light light;
+// just the texture color for now, we don't have lights yet
 void main()
 {
 	vec3 distFromLight = light.position - FragPos;

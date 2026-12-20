@@ -1,11 +1,9 @@
-#include "gl_utils.h"
+#include "render/gl_utils.h"
 #include "stb_image.h"
 
 #include <iostream>
 
-// ---------------------------------------------------------------------------
-// Window / context
-// ---------------------------------------------------------------------------
+// ----- window / context -----
 
 GLFWwindow* createWindow(int width, int height, const char* title) {
     if (!glfwInit()) {
@@ -38,9 +36,7 @@ GLFWwindow* createWindow(int width, int height, const char* title) {
     return window;
 }
 
-// ---------------------------------------------------------------------------
-// Textures
-// ---------------------------------------------------------------------------
+// ----- textures -----
 
 unsigned int loadTexture(const char* path, GLint wrap, bool flipY) {
     unsigned int id;
@@ -68,9 +64,7 @@ unsigned int loadTexture(const char* path, GLint wrap, bool flipY) {
     return id;
 }
 
-// ---------------------------------------------------------------------------
-// Meshes
-// ---------------------------------------------------------------------------
+// ----- meshes -----
 
 static constexpr int FLOATS_PER_VERTEX = 8; // x y z normals u v
 

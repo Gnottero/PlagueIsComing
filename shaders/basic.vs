@@ -7,6 +7,7 @@ out vec2 TexCoord;
 out vec3 Normal;
 out vec3 FragPos;
 
+// model puts the object in the world, view is the camera and projection does the perspective
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
