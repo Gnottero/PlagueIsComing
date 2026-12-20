@@ -188,14 +188,7 @@ Mesh createVerticalFlatQuad(float height, float width, float tileSize) {
     return createMesh(vertices, sizeof(vertices), indices, sizeof(indices));
 }
 
-Material createMaterial(glm::vec3 ambient, glm::vec3 diffusion, glm::vec3 specular, float shininess){
-    Material mat;
-    mat.ambient = ambient;
-    mat.diffusion = diffusion;
-    mat.specular = specular;
-    mat.shininess = shininess;
-    return mat;
-}
+
 
 void drawMesh(const Mesh& mesh) {
     glBindVertexArray(mesh.VAO);
@@ -209,9 +202,3 @@ void deleteMesh(Mesh& mesh) {
     mesh = Mesh{};
 }
 
-void setActiveMaterial(Shader ourShader, Material material){
-    ourShader.setVec3("material.ambient", material.ambient);
-    ourShader.setVec3("material.diffuse", material.diffusion);
-    ourShader.setVec3("material.specular", material.specular);
-    ourShader.setFloat("material.shininess", material.shininess);
-}

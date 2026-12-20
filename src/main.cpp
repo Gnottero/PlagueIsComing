@@ -13,7 +13,7 @@
 #include "game/objects.h"
 #include "ui/hud.h"
 #include "world/scene.h"
-
+#include "render/lighting.h"
 void framebufferSizeCallback(GLFWwindow* window, int width, int height);
 void mouseCallback(GLFWwindow* window, double xpos, double ypos);
 void scrollCallback(GLFWwindow* window, double xoffset, double yoffset);

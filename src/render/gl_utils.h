@@ -45,15 +45,7 @@ struct Mesh{
     GLsizei indexCount = 0; // how many indices to draw
 };
 
-struct Material{
-    glm::vec3 ambient = glm::vec3(0.0f);
-    glm::vec3 diffusion = glm::vec3(0.0f);
-    glm::vec3 specular = glm::vec3(0.0f);
-    float shininess = 0.0f;
-};
 
-Material createMaterial(glm::vec3 ambient, glm::vec3 diffusion, glm::vec3 specular, float shininess);
-void setActiveMaterial(Shader ourShader, Material mat);
 
 // sends vertices and indices to the gpu and sets up the VAO + attributes
 // vertexBytes / indexBytes are just sizeof(yourArray)

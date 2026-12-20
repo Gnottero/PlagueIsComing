@@ -6,7 +6,7 @@
 #include <glad/glad.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
-
+#include "render/lighting.h"
 #include "render/gl_utils.h"
 
 // facing walls have the same size so they can share a mesh, we just move it
@@ -32,16 +32,8 @@ void createRoom(float room_length, float room_width, float room_height)
   ceilingMesh = createVerticalFlatQuad(length, width, 6.0f);
   floorMesh = createVerticalFlatQuad(length, width, 10.0f);
 }
-Material stoneMaterial = createMaterial(
-    glm::vec3(0.3f),
-    glm::vec3(0.8f),    
-    glm::vec3(0.05f),   
-    8.0f);        
-    Material woodMaterial = createMaterial(
-    glm::vec3(0.3f),
-    glm::vec3(0.8f),
-    glm::vec3(0.05f),  
-    8.0f);
+Material stoneMaterial = createMaterial(glm::vec3(0.3f), glm::vec3(0.8f), glm::vec3(0.05f), 8.0f);        
+Material woodMaterial = createMaterial(glm::vec3(0.3f), glm::vec3(0.8f), glm::vec3(0.05f), 8.0f);
 void setRoomTextures(const char *leftTex, const char *rightTex, const char *frontTex,
                      const char *backTex, const char *ceilingTex, const char *floorTex)
 {
@@ -74,13 +66,12 @@ void drawRoom(Shader &ourShader)
   glm::mat4 model;
 
   glBindTexture(GL_TEXTURE_2D, fWallTexture);
+  setActiveMaterial(ourShader, stoneMaterial);
 
   model = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, halfH, -halfL));
   ourShader.setMat4("model", model);
   drawMesh(endWallMesh);
 
-
-  setActiveMaterial(ourShader, stoneMaterial);
   glBindTexture(GL_TEXTURE_2D, bWallTexture);
   model = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, halfH, halfL));
   model = glm::rotate(model, glm::radians(180.0f), glm::vec3(0.0f, 1.0f, 0.0f));

@@ -24,6 +24,17 @@ public:
         setRoomTextures(wall, wall, wall, wall, "resources/wood2.jpg", "resources/worn_wood.jpg");
         shader.use();
         shader.setInt("texture1", 0);
+        Light candle;
+        glm::vec3 candleColor = glm::vec3(1.0f, 0.58f, 0.16f);
+
+        candle.position = glm::vec3(-0.5f, 1.3f, -2.2f);
+        candle.ambient = candleColor * 0.15f;
+        candle.diffuse = candleColor;
+        candle.specular = candleColor * 0.5f;
+        candle.constant = 0.7;
+        candle.linear = 0.1f;
+        candle.quadratic = 0.05f;
+        setActiveLight(shader, candle);
     }
 
     ~Scene() {
