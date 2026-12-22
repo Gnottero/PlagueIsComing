@@ -10,7 +10,11 @@
 //we have to ask for the "pulse" ALSA device (you need pipewire-pulse or pulseaudio),
 //with the default one the game freezes forever in drop() on PipeWire
 Dialogue::Dialogue()
+#ifdef __APPLE__
+    : engine(nullptr) {
+#else
     : engine(irrklang::createIrrKlangDevice(irrklang::ESOD_ALSA, irrklang::ESEO_DEFAULT_OPTIONS, "pulse")) {
+#endif
     if (!engine)
         return;
     //background music on loop. we start it paused so we can lower the volume before it plays

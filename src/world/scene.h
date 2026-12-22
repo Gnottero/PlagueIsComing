@@ -29,8 +29,8 @@ public:
     ~Scene() {
         deleteMesh(cube);
         deleteMesh(quad);
-        const unsigned int textures[] = { paperTexture, stoneTexture, woodTexture, relicTexture };
-        glDeleteTextures(4, textures);
+        const unsigned int textures[] = { paperTexture, stoneTexture, woodTexture };
+        glDeleteTextures(3, textures);
         deleteRoom();
     }
 
@@ -46,7 +46,6 @@ public:
         drawDesk(shader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -2.2f));
         drawChair(shader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -2.75f));
         drawPedestal(shader, cube, stoneTexture, glm::vec3(0.0f, 0.0f, -5.2f));
-        drawAnimatedRelic(shader, cube, relicTexture, glm::vec3(0.0f, 2.0f, -5.2f), relicTime);
         drawRoom(shader);
 
         //the blender models use another shader
@@ -55,14 +54,18 @@ public:
         modelShader.setMat4("view", view);
         modelShader.setMat4("model", furnitureTransform(glm::vec3(3.7f, 0.0f, -2.2f), -90.0f));
         bookshelf.draw(modelShader);
+        drawAnimatedRelic(modelShader, ringOuter, ringMiddle, ringInner, globe, glm::vec3(0.0f, 2.0f, -5.2f), relicTime);
     }
 
 private:
     Shader modelShader{"shaders/model.vs", "shaders/model.fs"};
     Model bookshelf{"resources/Bookshelf/bookshelf.obj"};
+    Model ringOuter{"resources/Armillary globe/ring_outer.obj"};
+    Model ringMiddle{"resources/Armillary globe/ring_middle.obj"};
+    Model ringInner{"resources/Armillary globe/ring_inner.obj"};
+    Model globe{"resources/Armillary globe/globe.obj"};
     unsigned int stoneTexture = loadTexture("resources/blackstone.png");
     unsigned int woodTexture = loadTexture("resources/wood.png");
-    unsigned int relicTexture = loadTexture("resources/relic.jpg");
 };
 
 #endif

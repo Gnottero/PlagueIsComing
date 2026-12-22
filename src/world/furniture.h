@@ -7,6 +7,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 
 #include "render/gl_utils.h"
+#include "render/model.h"
 #include "render/shader_s.h"
 
 //base transform of a piece of furniture: where it stands and how it's turned (degrees around y)
@@ -66,18 +67,34 @@ inline void drawPedestal(const Shader& shader, const Mesh& cube, unsigned int st
     drawBox(shader, cube, base, glm::vec3(0.0f, 1.275f, 0.0f), glm::vec3(1.0f, 0.15f, 1.0f));
 }
 
-// animated object using translate, rotate and scale over time
-inline void drawAnimatedRelic(const Shader& shader, const Mesh& cube, unsigned int tex, glm::vec3 pos, float time) {
-    glBindTexture(GL_TEXTURE_2D, tex);
-    float bob = sin(time * 2.0f) * 0.15f;
-    float scale = 0.4f + 0.05f * sin(time * 3.0f);
+// animated Armillary globe
+inline void drawAnimatedRelic(const Shader& shader, const Model& ringOuter, const Model& ringMiddle,
+                              const Model& ringInner, const Model& globe, glm::vec3 pos, float time) {
+    float scale = 1.6f;
 
-    glm::mat4 model = glm::mat4(1.0f);
-    model = glm::translate(model, pos + glm::vec3(0.0f, bob, 0.0f));
-    model = glm::rotate(model, time, glm::vec3(0.5f, 1.0f, 0.2f));
-    model = glm::scale(model, glm::vec3(scale));
-    shader.setMat4("model", model);
-    drawMesh(cube);
+    glm::mat4 base = glm::translate(glm::mat4(1.0f), pos);
+    base = glm::scale(base, glm::vec3(scale));
+
+    //outer ring (root)
+    glm::mat4 outer = glm::rotate(base, time * 0.45f, glm::vec3(0.0f, 1.0f, 0.0f));
+    outer = glm::rotate(outer, glm::radians(15.0f) * sin(time * 0.7f), glm::vec3(0.0f, 0.0f, 1.0f));
+    shader.setMat4("model", outer);
+    ringOuter.draw(shader);
+
+    //middle ring pivots around outer ring's Y pins
+    glm::mat4 middle = glm::rotate(outer, time * 1.1f, glm::vec3(0.0f, 1.0f, 0.0f));
+    shader.setMat4("model", middle);
+    ringMiddle.draw(shader);
+
+    //inner ring pivots around middle ring's Z pins
+    glm::mat4 inner = glm::rotate(middle, time * 1.7f, glm::vec3(0.0f, 0.0f, 1.0f));
+    shader.setMat4("model", inner);
+    ringInner.draw(shader);
+
+    //globe spins around inner ring's X rod
+    glm::mat4 center = glm::rotate(inner, time * 2.5f, glm::vec3(1.0f, 0.0f, 0.0f));
+    shader.setMat4("model", center);
+    globe.draw(shader);
 }
 
 #endif
