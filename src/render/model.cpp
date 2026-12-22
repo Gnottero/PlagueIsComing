@@ -81,6 +81,9 @@ Model::Part Model::loadPart(const aiMesh& source, const aiScene& scene, const st
     material.Get(AI_MATKEY_COLOR_DIFFUSE, kd); 
     material.Get(AI_MATKEY_COLOR_SPECULAR, ks);
     material.Get(AI_MATKEY_SHININESS, shininess);
+    //if the mtl has no Ka assimp gives black, so we use the diffuse color or the sides in shadow would be all black
+    if (ka.IsBlack())
+        ka = kd;
     
     glm::vec3 ambient = glm::vec3(ka.r, ka.g, ka.b);
     glm::vec3 diffuse = glm::vec3(kd.r, kd.g, kd.b);
