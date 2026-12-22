@@ -25,10 +25,11 @@ inline void drawBox(const Shader& shader, const Mesh& cube, glm::mat4 base, glm:
 }
 
 //desk with a letter on it
-inline void drawDesk(const Shader& shader, const Mesh& cube, unsigned int woodTex, unsigned int paperTex, glm::vec3 pos, float rotY = 0.0f) {
+inline void drawDesk(const Shader& shader, const Mesh& cube, unsigned int woodTex, unsigned int paperTex, glm::vec3 pos, const Material& material, float rotY = 0.0f) {
     glm::mat4 base = furnitureTransform(pos, rotY);
 
     glBindTexture(GL_TEXTURE_2D, woodTex);
+    setActiveMaterial(shader, material);
     drawBox(shader, cube, base, glm::vec3(0.0f, 0.80f, 0.0f), glm::vec3(2.0f, 0.1f, 1.0f)); //top
     drawBox(shader, cube, base, glm::vec3(-0.85f, 0.375f, -0.35f), glm::vec3(0.1f, 0.75f, 0.1f)); //legs
     drawBox(shader, cube, base, glm::vec3( 0.85f, 0.375f, -0.35f), glm::vec3(0.1f, 0.75f, 0.1f));
@@ -45,10 +46,11 @@ inline void drawDesk(const Shader& shader, const Mesh& cube, unsigned int woodTe
 }
 
 //chair
-inline void drawChair(const Shader& shader, const Mesh& cube, unsigned int woodTex, glm::vec3 pos, float rotY = 0.0f) {
+inline void drawChair(const Shader& shader, const Mesh& cube, unsigned int woodTex, glm::vec3 pos, const Material& material, float rotY = 0.0f) {
     glm::mat4 base = furnitureTransform(pos, rotY);
 
     glBindTexture(GL_TEXTURE_2D, woodTex);
+    setActiveMaterial(shader, material);
     drawBox(shader, cube, base, glm::vec3(0.0f, 0.43f, 0.0f), glm::vec3(0.55f, 0.06f, 0.55f)); //seat
     drawBox(shader, cube, base, glm::vec3(-0.24f, 0.20f, -0.24f), glm::vec3(0.06f, 0.40f, 0.06f)); //legs
     drawBox(shader, cube, base, glm::vec3( 0.24f, 0.20f, -0.24f), glm::vec3(0.06f, 0.40f, 0.06f));
@@ -58,10 +60,11 @@ inline void drawChair(const Shader& shader, const Mesh& cube, unsigned int woodT
 }
 
 //stone pedestal
-inline void drawPedestal(const Shader& shader, const Mesh& cube, unsigned int stoneTex, glm::vec3 pos) {
+inline void drawPedestal(const Shader& shader, const Mesh& cube, unsigned int stoneTex, glm::vec3 pos, const Material& material) {
     glm::mat4 base = furnitureTransform(pos);
 
     glBindTexture(GL_TEXTURE_2D, stoneTex);
+    setActiveMaterial(shader, material);
     drawBox(shader, cube, base, glm::vec3(0.0f, 0.10f,  0.0f), glm::vec3(1.2f, 0.20f, 1.2f));
     drawBox(shader, cube, base, glm::vec3(0.0f, 0.70f,  0.0f), glm::vec3(0.8f, 1.00f, 0.8f));
     drawBox(shader, cube, base, glm::vec3(0.0f, 1.275f, 0.0f), glm::vec3(1.0f, 0.15f, 1.0f));
@@ -95,6 +98,16 @@ inline void drawAnimatedRelic(const Shader& shader, const Model& ringOuter, cons
     glm::mat4 center = glm::rotate(inner, time * 2.5f, glm::vec3(1.0f, 0.0f, 0.0f));
     shader.setMat4("model", center);
     globe.draw(shader);
+}
+
+// candle (same position as the light source)
+inline void drawCandle(const Shader& shader, const Mesh& cube, unsigned int stoneTex, glm::vec3 pos, const Material& material) {
+    glm::mat4 base = furnitureTransform(pos);
+
+    glBindTexture(GL_TEXTURE_2D, stoneTex);
+    setActiveMaterial(shader, material);
+
+    drawBox(shader, cube, base, glm::vec3(0.0f, 0.10f,  0.0f), glm::vec3(0.1f, 0.3f, 0.1f));
 }
 
 #endif

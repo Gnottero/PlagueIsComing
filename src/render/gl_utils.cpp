@@ -66,7 +66,7 @@ unsigned int loadTexture(const char* path, GLint wrap, bool flipY) {
 
 // ----- meshes -----
 
-static constexpr int FLOATS_PER_VERTEX = 5; // x y z u v
+static constexpr int FLOATS_PER_VERTEX = 8; // x y z normals u v
 
 Mesh createMesh(const float* vertices, std::size_t vertexBytes,
                 const unsigned int* indices, std::size_t indexBytes) {
@@ -88,9 +88,13 @@ Mesh createMesh(const float* vertices, std::size_t vertexBytes,
     // position attribute
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void*)0);
     glEnableVertexAttribArray(0);
-    // texture coord attribute
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, stride, (void*)(3 * sizeof(float)));
+    // normal attribute
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, stride, (void*)(3 * sizeof(float)));
     glEnableVertexAttribArray(1);
+
+    // texture coord attribute
+    glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride, (void*)(6 * sizeof(float)));
+    glEnableVertexAttribArray(2);
 
     glBindVertexArray(0);
 
@@ -100,37 +104,37 @@ Mesh createMesh(const float* vertices, std::size_t vertexBytes,
 Mesh createCube() {
     // 4 vertices per face
     static const float vertices[] = {
-        // positions          // tex coords
+        // positions          // normals         // tex coords
         // back
-        -0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
-         0.5f, -0.5f, -0.5f,  1.0f, 0.0f,
-         0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-        -0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
+        -0.5f, -0.5f, -0.5f,  0.0f, 0.0f, -1.0f,  0.0f, 0.0f,
+         0.5f, -0.5f, -0.5f,  0.0f, 0.0f, -1.0f,  1.0f, 0.0f,
+         0.5f,  0.5f, -0.5f,  0.0f, 0.0f, -1.0f,  1.0f, 1.0f,
+        -0.5f,  0.5f, -0.5f,  0.0f, 0.0f, -1.0f,  0.0f, 1.0f,
         // front
-        -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-         0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-         0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
-        -0.5f,  0.5f,  0.5f,  0.0f, 1.0f,
+        -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,  1.0f,  0.0f, 0.0f,
+         0.5f, -0.5f,  0.5f,  0.0f, 0.0f,  1.0f,  1.0f, 0.0f,
+         0.5f,  0.5f,  0.5f,  0.0f, 0.0f,  1.0f,  1.0f, 1.0f,
+        -0.5f,  0.5f,  0.5f,  0.0f, 0.0f,  1.0f,  0.0f, 1.0f,
         // left
-        -0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-        -0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-        -0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-        -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+        -0.5f,  0.5f,  0.5f,  -1.0f, 0.0f, 0.0f,  1.0f, 0.0f,
+        -0.5f,  0.5f, -0.5f,  -1.0f, 0.0f, 0.0f,  1.0f, 1.0f,
+        -0.5f, -0.5f, -0.5f,  -1.0f, 0.0f, 0.0f,  0.0f, 1.0f,
+        -0.5f, -0.5f,  0.5f,  -1.0f, 0.0f, 0.0f,  0.0f, 0.0f,
         // right
-         0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-         0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-         0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-         0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+         0.5f,  0.5f,  0.5f,  1.0f, 0.0f, 0.0f,  1.0f, 0.0f,
+         0.5f,  0.5f, -0.5f,  1.0f, 0.0f, 0.0f,  1.0f, 1.0f,
+         0.5f, -0.5f, -0.5f,  1.0f, 0.0f, 0.0f,  0.0f, 1.0f,
+         0.5f, -0.5f,  0.5f,  1.0f, 0.0f, 0.0f,  0.0f, 0.0f,
         // bottom
-        -0.5f, -0.5f, -0.5f,  0.0f, 1.0f,
-         0.5f, -0.5f, -0.5f,  1.0f, 1.0f,
-         0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-        -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
+        -0.5f, -0.5f, -0.5f,  0.0f, -1.0f, 0.0f,  0.0f, 1.0f,
+         0.5f, -0.5f, -0.5f,  0.0f, -1.0f, 0.0f,  1.0f, 1.0f,
+         0.5f, -0.5f,  0.5f,  0.0f, -1.0f, 0.0f,  1.0f, 0.0f,
+        -0.5f, -0.5f,  0.5f,  0.0f, -1.0f, 0.0f,  0.0f, 0.0f,
         // top
-        -0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
-         0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-         0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-        -0.5f,  0.5f,  0.5f,  0.0f, 0.0f
+        -0.5f,  0.5f, -0.5f,  0.0f, 1.0f, 0.0f,  0.0f, 1.0f,
+         0.5f,  0.5f, -0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 1.0f,
+         0.5f,  0.5f,  0.5f,  0.0f, 1.0f, 0.0f,  1.0f, 0.0f,
+        -0.5f,  0.5f,  0.5f,  0.0f, 1.0f, 0.0f,  0.0f, 0.0f
     };
     // counter-clockwise seen from outside, needed for face culling
     static const unsigned int indices[] = {
@@ -148,11 +152,11 @@ Mesh createPlane(float size, float tileSize) {
     const float s = size / 2.0f;     // half the side, the plane goes from -s to s
     const float t = size / tileSize; // how many times the texture fits on one side
     const float vertices[] = {
-        // positions      // tex coords
-        -s, 0.0f, -s,     0.0f, t,
-         s, 0.0f, -s,     t,    t,
-         s, 0.0f,  s,     t,    0.0f,
-        -s, 0.0f,  s,     0.0f, 0.0f
+        // positions   //normals          // tex coords
+        -s, 0.0f, -s,  0.0, 1.0, 0.0,     0.0f, t,
+         s, 0.0f, -s,  0.0, 1.0, 0.0,     t,    t,
+         s, 0.0f,  s,  0.0, 1.0, 0.0,     t,    0.0f,
+        -s, 0.0f,  s,  0.0, 1.0, 0.0,     0.0f, 0.0f
     };
     // counter-clockwise seen from above
     const unsigned int indices[] = {
@@ -170,11 +174,11 @@ Mesh createVerticalFlatQuad(float height, float width, float tileSize) {
     const float v = height / tileSize; 
 
     const float vertices[] = {
-        // positions      // tex coords
-        -hw, -hh, 0.0f,     0.0f, 0.0f,
-         hw, -hh, 0.0f,     u,    0.0f,
-         hw,  hh, 0.0f,     u,    v,
-        -hw,  hh, 0.0f,     0.0f, v
+        // positions     //normals          // tex coords
+        -hw, -hh, 0.0f,  0.0, 0.0, 1.0,     0.0f, 0.0f,
+         hw, -hh, 0.0f,  0.0, 0.0, 1.0,     u,    0.0f,
+         hw,  hh, 0.0f,  0.0, 0.0, 1.0,     u,    v,
+        -hw,  hh, 0.0f,  0.0, 0.0, 1.0,     0.0f, v
     };
     // counter-clockwise seen from +z, which is the side that faces the room
     const unsigned int indices[] = {
@@ -183,6 +187,8 @@ Mesh createVerticalFlatQuad(float height, float width, float tileSize) {
     };
     return createMesh(vertices, sizeof(vertices), indices, sizeof(indices));
 }
+
+
 
 void drawMesh(const Mesh& mesh) {
     glBindVertexArray(mesh.VAO);
@@ -195,3 +201,4 @@ void deleteMesh(Mesh& mesh) {
     if (mesh.EBO) glDeleteBuffers(1, &mesh.EBO);
     mesh = Mesh{};
 }
+

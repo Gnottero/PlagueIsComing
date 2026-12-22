@@ -13,7 +13,8 @@
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
-
+#include <glm/glm.hpp>
+#include "shader_s.h"
 #include <cstddef>
 
 // ----- window -----
@@ -37,12 +38,14 @@ unsigned int loadTexture(const char* path, GLint wrap = GL_REPEAT, bool flipY = 
 
 // make one with createMesh / createCube / createPlane / createVerticalFlatQuad,
 // draw it with drawMesh and free it with deleteMesh
-struct Mesh {
+struct Mesh{
     unsigned int VAO = 0;
     unsigned int VBO = 0;
     unsigned int EBO = 0;
     GLsizei indexCount = 0; // how many indices to draw
 };
+
+
 
 // sends vertices and indices to the gpu and sets up the VAO + attributes
 // vertexBytes / indexBytes are just sizeof(yourArray)

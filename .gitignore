@@ -2,6 +2,8 @@
 build/
 *.o
 *.obj
+# Keep the 3D models (*.obj above is meant for object files)
+!resources/**/*.obj
 *.a
 *.so
 !third_party/irrKlang/lib/*.so
