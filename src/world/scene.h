@@ -9,6 +9,7 @@
 #include "world/ambient.h"
 #include "world/furniture.h"
 #include "render/lighting.h"
+
 //all the 3d stuff of the room, loaded once and freed at the end
 //it needs opengl, so create it after the window and destroy it before glfwTerminate
 class Scene {
@@ -28,20 +29,19 @@ public:
         candle = createLight(glm::vec3(-0.5f, 1.2f, -2.2f),
                              candleColor * 0.3f, candleColor, candleColor * 0.6f,
                              0.7f, 0.1f, 0.05f);
-  
     }
 
     ~Scene() {
         deleteMesh(cube);
         deleteMesh(quad);
-        const unsigned int textures[] = { paperTexture, stoneTexture, woodTexture, relicTexture, waxTexture };
-        glDeleteTextures(5, textures);
+        const unsigned int textures[] = { paperTexture, stoneTexture, woodTexture, waxTexture };
+        glDeleteTextures(4, textures);
         deleteRoom();
     }
 
     Scene(const Scene&) = delete;
     Scene& operator=(const Scene&) = delete;
- 
+
     void draw(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& viewPos, float relicTime) {
         shader.use();
         shader.setMat4("projection", projection);
@@ -49,29 +49,31 @@ public:
         shader.setVec3("viewPos", viewPos);
         setActiveLight(shader, candle);
         glActiveTexture(GL_TEXTURE0);
+
         drawDesk(shader, cube, woodTexture, paperTexture, glm::vec3(0.0f, 0.0f, -2.2f), woodMaterial);
         drawChair(shader, cube, woodTexture, glm::vec3(0.0f, 0.0f, -2.75f), woodMaterial);
         drawPedestal(shader, cube, stoneTexture, glm::vec3(0.0f, 0.0f, -5.2f), stoneMaterial);
-        drawAnimatedRelic(shader, cube, relicTexture, glm::vec3(0.0f, 2.0f, -5.2f), relicTime, emeraldMaterial);
-        drawCandle(shader, cube, waxTexture, candle.position-glm::vec3(0.0, 0.3, 0.0), candleMaterial);
+        drawCandle(shader, cube, waxTexture, candle.position - glm::vec3(0.0f, 0.3f, 0.0f), candleMaterial);
         drawRoom(shader);
 
         shader.setMat4("model", furnitureTransform(glm::vec3(3.7f, 0.0f, -2.2f), -90.0f));
         bookshelf.draw(shader);
+        drawAnimatedRelic(shader, ringOuter, ringMiddle, ringInner, globe, glm::vec3(0.0f, 2.0f, -5.2f), relicTime);
     }
 
 private:
     Light candle;
     Model bookshelf{"resources/Bookshelf/bookshelf.obj"};
+    Model ringOuter{"resources/Armillary globe/ring_outer.obj"};
+    Model ringMiddle{"resources/Armillary globe/ring_middle.obj"};
+    Model ringInner{"resources/Armillary globe/ring_inner.obj"};
+    Model globe{"resources/Armillary globe/globe.obj"};
     unsigned int stoneTexture = loadTexture("resources/blackstone.png");
     unsigned int woodTexture = loadTexture("resources/wood.png");
     unsigned int waxTexture = loadTexture("resources/wax.png");
-    unsigned int relicTexture = loadTexture("resources/relic.jpg");
     Material woodMaterial  = createMaterial(glm::vec3(0.3f), glm::vec3(0.8f), glm::vec3(0.05f), 8.0f);
     Material stoneMaterial = createMaterial(glm::vec3(0.3f), glm::vec3(0.8f), glm::vec3(0.005f), 8.0f);
-    Material emeraldMaterial = createMaterial(glm::vec3(0.6f), glm::vec3(1.0f), glm::vec3(0.25f, 0.45f, 0.35f), 48.0f);
     Material candleMaterial = createMaterial(glm::vec3(0.6f), glm::vec3(1.0f), glm::vec3(0.01f), 8.0f);
-
 };
 
 #endif
